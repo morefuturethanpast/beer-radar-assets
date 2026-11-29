@@ -80,6 +80,8 @@ a.btn{display:block;background:var(--accent);color:var(--accent-ink);text-decora
   }
   var q = new URLSearchParams(location.search).get("lang") || "";
   apply(T[q] ? q : q.split("-")[0]);
+  // the language menu does not send up bubbles
+  sel.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
   sel.addEventListener("change", function () {
     apply(sel.value);
     try { var u = new URL(location.href); u.searchParams.set("lang", sel.value); history.replaceState(null, "", u); } catch (e) {}
@@ -87,39 +89,51 @@ a.btn{display:block;background:var(--accent);color:var(--accent-ink);text-decora
 })();
 </script>
 <script>
-// Beer bubbles rise from the bottom when the page opens and wherever the pointer moves or a finger touches the
-// screen. No confetti (owner 2026-11-29: two animations were too heavy). Skipped with reduced motion.
+// Owner feedback 2026-11-27: no confetti. Beer bubbles rise from the bottom when the page opens; moving the mouse,
+// touching or clicking anywhere sends up smaller bubbles from that point. Skipped with reduced motion.
 (function () {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var c = document.getElementById("fx"), x = c.getContext("2d"), dpr = window.devicePixelRatio || 1, W, H;
-  var bubbles = [], running = false, lastSpawn = 0;
+  var INTRO_MS = 5000;
+  var c = document.getElementById("fx"), x = c.getContext("2d"), dpr = window.devicePixelRatio || 1, W, H, t0 = performance.now();
+  var bubbles = [], running = false, lastSpawn = 0, introLeft = true;
   function size() { W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; }
   size(); addEventListener("resize", size);
-  function bubble(px, py, n) {
-    for (var k = 0; k < n && bubbles.length < 220; k++) bubbles.push({ x: px + (Math.random() - 0.5) * 24 * dpr, y: py, vy: -(1.2 + Math.random() * 2.2) * dpr,
-      rad: (3 + Math.random() * 7) * dpr, wob: Math.random() * 6, life: 0 });
+  // big = the opening stream; small = the ones the user makes
+  function bubble(px, py, small) {
+    if (bubbles.length >= 260) return;
+    bubbles.push({ x: px, y: py, small: small, wob: Math.random() * 6,
+      vy: -(small ? 1.4 + Math.random() * 1.6 : 1.1 + Math.random() * 2.2) * dpr,
+      rad: (small ? 1.5 + Math.random() * 2.5 : 4 + Math.random() * 9) * dpr });
     start();
   }
-  for (var j = 0; j < 30; j++) bubble(Math.random() * W, H + Math.random() * H * 0.3, 1);
-  function onMove(e) {
-    var now = performance.now(); if (now - lastSpawn < 40) return; lastSpawn = now;
+  window.__fx = { confetti: 0, big: 0, small: 0, bubbles: 0 };
+  window.__fxSizes = function () { var b = bubbles.filter(function (p) { return !p.small; }).map(function (p) { return p.rad; }), s = bubbles.filter(function (p) { return p.small; }).map(function (p) { return p.rad; }); return b.length && s.length ? { bigMin: Math.min.apply(0, b), smallMax: Math.max.apply(0, s) } : null; };
+  function onUser(e) {
     var p = e.touches ? e.touches[0] : e; if (!p) return;
-    bubble(p.clientX * dpr, p.clientY * dpr, e.touches ? 3 : 2);
+    var now = performance.now(); if (e.type === "pointermove" && now - lastSpawn < 40) return; lastSpawn = now;
+    var n = e.type === "pointerdown" ? 6 : e.touches ? 3 : 2;
+    for (var k = 0; k < n; k++) bubble(p.clientX * dpr + (Math.random() - 0.5) * 16 * dpr, p.clientY * dpr, true);
   }
-  addEventListener("pointermove", onMove, { passive: true });
-  addEventListener("touchstart", onMove, { passive: true });
-  addEventListener("touchmove", onMove, { passive: true });
+  addEventListener("pointerdown", onUser, { passive: true });
+  addEventListener("pointermove", onUser, { passive: true });
+  addEventListener("touchstart", onUser, { passive: true });
+  addEventListener("touchmove", onUser, { passive: true });
   function start() { if (!running) { running = true; requestAnimationFrame(frame); } }
-  function frame() {
+  function frame(now) {
+    if (introLeft) {
+      if (now - t0 < INTRO_MS) { if (Math.random() < 0.25) bubble(Math.random() * W, H + 12 * dpr, false); }
+      else introLeft = false;
+    }
     x.clearRect(0, 0, W, H);
-    bubbles = bubbles.filter(function (p) { return p.y + p.rad > -10 && p.life < 400; });
+    bubbles = bubbles.filter(function (p) { return p.y + p.rad > -10; });
+    var big = 0, small = 0;
     bubbles.forEach(function (p) {
-      p.y += p.vy; p.wob += 0.08; p.life++;
-      x.beginPath(); x.arc(p.x + Math.sin(p.wob) * 4 * dpr, p.y, p.rad, 0, 7);
-      x.strokeStyle = "rgba(224,177,0,.8)"; x.lineWidth = 1.5 * dpr; x.stroke(); x.fillStyle = "rgba(255,210,63,.28)"; x.fill();
+      p.y += p.vy; p.vy *= 1.004; p.wob += 0.08; p.small ? small++ : big++;
+      x.beginPath(); x.arc(p.x + Math.sin(p.wob) * (p.small ? 2 : 4) * dpr, p.y, p.rad, 0, 7);
+      x.strokeStyle = "rgba(224,177,0,.8)"; x.lineWidth = (p.small ? 1 : 1.5) * dpr; x.stroke(); x.fillStyle = "rgba(255,210,63,.28)"; x.fill();
     });
-    window.__fx = { confetti: 0, bubbles: bubbles.length };
-    if (bubbles.length) requestAnimationFrame(frame); else { running = false; window.__fx = { confetti: 0, bubbles: 0 }; }
+    window.__fx = { confetti: 0, big: big, small: small, bubbles: big + small };
+    if (bubbles.length || introLeft) requestAnimationFrame(frame); else running = false;
   }
   start();
 })();
