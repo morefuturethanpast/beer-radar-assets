@@ -4,14 +4,19 @@
      Source: beer-radar/worker/static-pay/gracias/index.html.
      2026-11-29, option A chosen by the owner: a big radar lights up the supermarkets one by one, then a
      "Radar 90 % ready / your alert is missing" bar whose last piece pulses (goal gradient, owner 2026-11-29).
-     A yellow "Premium" badge on the logo. Only beer bubbles (no confetti). One button. No activation time, no tap hint, no estimate, no example prices. -->
+     A yellow "Premium" badge on the logo. Only beer bubbles (no confetti). One button, no cancel note (owner 2026-11-30). No activation time, no tap hint, no estimate, no example prices. -->
 <style>
 :root{--accent:#2445c4;--accent-ink:#fff;--tag:#ffd23f;--ink:#141a2b;--muted:#5b6475;--bg:#f4f6fb;--card:#fff;--ok:#0b7a3e}
 @media (prefers-color-scheme:dark){:root{--accent:#3d5ee0;--ink:#eef1f8;--muted:#a3abbd;--bg:#0f1420;--card:#182033;--ok:#4fd18b}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
 main{position:relative;width:100%;max-width:400px;background:var(--card);border-radius:24px;padding:60px 24px 24px;text-align:center;overflow:hidden}
-.lang{position:absolute;top:14px;right:14px;z-index:6}
+.lang{position:absolute;top:14px;left:14px;z-index:6}
+/* close button, app design system size (44 px tap target, 1px line, muted icon) */
+.close{position:absolute;top:8px;right:8px;z-index:6;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);text-decoration:none}
+.close svg{width:22px;height:22px}
+.close:hover{background:color-mix(in srgb,var(--muted) 15%,var(--bg))}
+.close:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
 .lang select{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:transparent;border:1px solid color-mix(in srgb,var(--muted) 35%,transparent);border-radius:999px;padding:5px 24px 5px 11px;min-height:32px;cursor:pointer;
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px;background-repeat:no-repeat}
 .lang select:focus-visible,a.btn:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
@@ -24,7 +29,8 @@ main{position:relative;width:100%;max-width:400px;background:var(--card);border-
 .logo{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:16px;z-index:2;animation:grow .6s cubic-bezier(.2,.8,.3,1) both}
 .blip{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:4px;opacity:.35;animation:lit 4s linear infinite}
 .blip i{width:7px;height:7px;border-radius:50%;background:var(--tag);box-shadow:0 0 0 3px color-mix(in srgb,var(--tag) 35%,transparent)}
-.badge{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,26px);background:var(--tag);color:#1b1600;font-weight:800;font-size:13px;letter-spacing:.01em;padding:3px 11px;border-radius:999px;box-shadow:0 0 0 3px var(--card);animation:grow .5s cubic-bezier(.2,.8,.3,1) .5s both}
+.badge{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:calc(50% + 26px);z-index:3;background:var(--tag);color:#1b1600;font-weight:800;font-size:13px;letter-spacing:.01em;padding:3px 11px;border-radius:999px;box-shadow:0 0 0 3px var(--card);animation:grow .5s cubic-bezier(.2,.8,.3,1) .5s both}
+/* the pop animation uses transform, so the badge is centred with left/right/margin, never with translate (owner 2026-11-29: it sat to the right) */
 h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
 .lead{margin:0 auto 20px;max-width:30ch;color:var(--muted)}
 /* "one thing missing": the radar is 90 % ready, the last piece pulses until the first alert exists (goal gradient) */
@@ -36,7 +42,6 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0
 .bar .fill{position:absolute;left:0;top:0;bottom:0;width:90%;border-radius:999px;background:var(--accent);animation:fill 1.4s cubic-bezier(.2,.8,.3,1) .4s both}
 .bar .gap{position:absolute;right:2px;top:2px;bottom:2px;width:calc(10% - 6px);border-radius:999px;background:var(--tag);animation:pulse 1.2s ease-in-out 1.8s infinite}
 a.btn{display:block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;font-size:17px;padding:16px;border-radius:14px}
-.fine{font-size:13px;color:var(--muted);margin:12px 0 0}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 @keyframes sweep{to{transform:rotate(360deg)}}
 @keyframes lit{0%,100%{opacity:.35}8%{opacity:1}30%{opacity:.35}}
@@ -48,12 +53,12 @@ a.btn{display:block;background:var(--accent);color:var(--accent-ink);text-decora
 <body><canvas id="fx" aria-hidden="true"></canvas><main>
 <div class="lang"><select id="lang" aria-label="Idioma">
 <option value="es">ES · Español</option><option value="ca">CA · Català</option><option value="en">EN · English</option><option value="pt">PT · Português</option></select></div>
+<a class="close" id="close" href="https://claude.ai/artifact/SDr6rYmGxJVRmnvZVfQ3Ge" aria-label="Cerrar" data-t-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
 <div class="hero"><svg class="radar" viewBox="0 0 260 260" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="130" cy="130" r="128" opacity=".2"/><circle cx="130" cy="130" r="92" opacity=".3"/><circle cx="130" cy="130" r="56" opacity=".4"/></svg><span class="sweep" aria-hidden="true"></span><img class="logo" src="../../icon/beer-radar-icon-512.png" alt="Beer Radar"><span class="badge" id="badge">Premium</span><div id="blips" aria-hidden="true"></div></div>
 <h1 data-t="title">Tu radar está encendido</h1>
 <p class="lead" id="lead" data-t="lead">Tú solo eliges a qué precio te avisamos.</p>
 <div class="ready" id="ready"><div class="lbl"><span data-t="readyL">Radar listo al 90 %</span><span data-t="readyR">Falta tu alerta</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90"><span class="fill"></span><span class="gap"></span></div></div>
 <a class="btn" id="open" href="https://claude.ai/artifact/SDr6rYmGxJVRmnvZVfQ3Ge" data-t="open">Crear alerta de precio</a>
-<p class="fine" data-t="fine">Puedes cancelar cuando quieras desde el e-mail de Paddle.</p>
 </main>
 <script>
 (function () {
@@ -67,16 +72,17 @@ a.btn{display:block;background:var(--accent);color:var(--accent-ink);text-decora
     s.appendChild(document.createElement("i")); s.appendChild(document.createTextNode(name)); box.appendChild(s);
   });
   var T = {
-    es: { langLabel: "Idioma", title: "Tu radar está encendido", lead: "Tú solo eliges a qué precio te avisamos.", readyL: "Radar listo al 90 %", readyR: "Falta tu alerta", open: "Crear alerta de precio", fine: "Puedes cancelar cuando quieras desde el e-mail de Paddle." },
-    ca: { langLabel: "Idioma", title: "El teu radar està encès", lead: "Tu només tries a quin preu t'avisem.", readyL: "Radar llest al 90 %", readyR: "Falta la teva alerta", open: "Crear alerta de preu", fine: "Pots cancel·lar quan vulguis des del correu de Paddle." },
-    en: { langLabel: "Language", title: "Your radar is on", lead: "You just choose the price we alert you at.", readyL: "Radar 90% ready", readyR: "Your alert is missing", open: "Create price alert", fine: "You can cancel any time from Paddle's e-mail." },
-    pt: { langLabel: "Idioma", title: "Seu radar está ligado", lead: "Você só escolhe em que preço avisamos.", readyL: "Radar 90% pronto", readyR: "Falta seu alerta", open: "Criar alerta de preço", fine: "Você pode cancelar quando quiser pelo e-mail da Paddle." }
+    es: { close: "Cerrar", langLabel: "Idioma", title: "Tu radar está encendido", lead: "Tú solo eliges a qué precio te avisamos.", readyL: "Radar listo al 90 %", readyR: "Falta tu alerta", open: "Crear alerta de precio" },
+    ca: { close: "Tancar", langLabel: "Idioma", title: "El teu radar està encès", lead: "Tu només tries a quin preu t'avisem.", readyL: "Radar llest al 90 %", readyR: "Falta la teva alerta", open: "Crear alerta de preu" },
+    en: { close: "Close", langLabel: "Language", title: "Your radar is on", lead: "You just choose the price we alert you at.", readyL: "Radar 90% ready", readyR: "Your alert is missing", open: "Create price alert" },
+    pt: { close: "Fechar", langLabel: "Idioma", title: "Seu radar está ligado", lead: "Você só escolhe em que preço avisamos.", readyL: "Radar 90% pronto", readyR: "Falta seu alerta", open: "Criar alerta de preço" }
   };
   var sel = document.getElementById("lang");
   function apply(lang) {
     var d = T[lang] || T.es; lang = T[lang] ? lang : "es";
     document.documentElement.lang = lang; sel.value = lang; sel.setAttribute("aria-label", d.langLabel);
     document.querySelectorAll("[data-t]").forEach(function (n) { if (d[n.dataset.t]) n.textContent = d[n.dataset.t]; });
+    document.querySelectorAll("[data-t-label]").forEach(function (n) { if (d[n.dataset.tLabel]) n.setAttribute("aria-label", d[n.dataset.tLabel]); });
   }
   var q = new URLSearchParams(location.search).get("lang") || "";
   apply(T[q] ? q : q.split("-")[0]);
