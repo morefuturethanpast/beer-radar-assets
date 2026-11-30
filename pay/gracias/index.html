@@ -32,7 +32,10 @@ main{position:relative;width:100%;max-width:400px;background:var(--card);border-
 .badge{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:calc(50% + 26px);z-index:3;background:var(--tag);color:#1b1600;font-weight:800;font-size:13px;letter-spacing:.01em;padding:3px 11px;border-radius:999px;box-shadow:0 0 0 3px var(--card);animation:grow .5s cubic-bezier(.2,.8,.3,1) .5s both}
 /* the pop animation uses transform, so the badge is centred with left/right/margin, never with translate (owner 2026-11-29: it sat to the right) */
 h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
-.lead{margin:0 auto 20px;max-width:30ch;color:var(--muted)}
+.lead{margin:0 auto 20px;font-size:16px;color:var(--muted)}
+/* owner 2026-11-30: no single word left alone on the last line, in any language */
+h1,p,.lead{text-wrap:pretty}
+@media (max-width:420px){main{padding-left:20px;padding-right:20px}.lead{font-size:15px}}
 /* "one thing missing": the radar is 90 % ready, the last piece pulses until the first alert exists (goal gradient) */
 .ready{margin:0 0 16px;text-align:left}
 .ready .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;margin:0 0 6px;white-space:nowrap}
@@ -74,8 +77,8 @@ a.btn{display:block;background:var(--accent);color:var(--accent-ink);text-decora
   var T = {
     es: { close: "Cerrar", langLabel: "Idioma", title: "Tu radar está encendido", lead: "Tú solo eliges a qué precio te avisamos.", readyL: "Radar listo al 90 %", readyR: "Falta tu alerta", open: "Crear alerta de precio" },
     ca: { close: "Tancar", langLabel: "Idioma", title: "El teu radar està encès", lead: "Tu només tries a quin preu t'avisem.", readyL: "Radar llest al 90 %", readyR: "Falta la teva alerta", open: "Crear alerta de preu" },
-    en: { close: "Close", langLabel: "Language", title: "Your radar is on", lead: "You just choose the price we alert you at.", readyL: "Radar 90% ready", readyR: "Your alert is missing", open: "Create price alert" },
-    pt: { close: "Fechar", langLabel: "Idioma", title: "Seu radar está ligado", lead: "Você só escolhe em que preço avisamos.", readyL: "Radar 90% pronto", readyR: "Falta seu alerta", open: "Criar alerta de preço" }
+    en: { close: "Close", langLabel: "Language", title: "Your radar is on", lead: "You pick the price, we alert you.", readyL: "Radar 90% ready", readyR: "Your alert is missing", open: "Create price alert" },
+    pt: { close: "Fechar", langLabel: "Idioma", title: "Seu radar tá on", lead: "Você só escolhe o preço do alerta.", readyL: "Radar 90% pronto", readyR: "Falta seu alerta", open: "Criar alerta de preço" }
   };
   var sel = document.getElementById("lang");
   function apply(lang) {
