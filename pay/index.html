@@ -1,22 +1,60 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beer Radar Premium</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<!-- Static copy of the worker's /pay page, published at the Paddle "Default payment link"
-     (https://morefuturethanpast.github.io/beer-radar-assets/pay/). Source: beer-radar/worker/static-pay/index.html.
-     Only public values here: Paddle client-side token (public by design) and the app link.
-     After paying, Paddle goes back to the app, which shows the Premium welcome inside the app (owner 2026-12-03). -->
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;color:#1d2433;background:#f4f6fb}main{text-align:center;padding:24px}</style></head>
-<body><main><h1 style="font-size:20px">Beer Radar Premium</h1><p id="msg">Abriendo el pago seguro de Paddle…</p></main>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.45 system-ui,-apple-system,sans-serif;color:#1d2433;background:#f4f6fb}
+main{max-width:380px;text-align:center;padding:24px}
+.shield{display:block;margin:0 auto 14px;filter:drop-shadow(0 4px 10px rgba(22,163,74,.28))}
+h1{font-size:21px;margin:0 0 10px}
+p{margin:0 0 10px;color:#3b4457}
+#status{margin-top:18px;font-weight:600;color:#1d2433}
+.dots i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:currentColor;animation:d 1.2s infinite ease-in-out;vertical-align:middle}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,80%,100%{opacity:.2}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+#back{display:inline-block;margin-top:14px;font-weight:700;border-radius:10px;padding:12px 18px;background:#1d2433;color:#fff;text-decoration:none}
+[hidden]{display:none!important}
+</style></head>
+<body><main><svg class="shield" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"><path d="M24 3 6 10v12c0 11.2 7.7 20.6 18 23 10.3-2.4 18-11.8 18-23V10L24 3Z" fill="#16a34a"/><path d="M24 7.3 10 12.8V22c0 8.9 5.9 16.6 14 18.9 8.1-2.3 14-10 14-18.9v-9.2L24 7.3Z" fill="#22c55e"/><path d="m16.5 24.5 5 5 10-11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1 id="title">Pago seguro con Paddle</h1>
+<p id="lead">Paddle cobra, procesa y transfiere tu pago. Es nuestro agente de pagos seguro y vendedor oficial (Merchant of Record).</p>
+<p id="data">Tus datos de pago se quedan en Paddle, cifrados. Beer Radar nunca ve tu tarjeta.</p>
+<p id="status"><span id="statusText">Abriendo el pago seguro</span><span class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+<a id="back" href="https://claude.ai/artifact/SDr6rYmGxJVRmnvZVfQ3Ge" hidden>Volver a Beer Radar</a>
+</main>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function () {
-  var CONFIG = { env: "sandbox", token: "test_90d2ef91dcdf8352c2f08446c47", thanksUrl: "https://claude.ai/artifact/SDr6rYmGxJVRmnvZVfQ3Ge" };
-  var LOCALES = ["ar", "zh-Hans", "zh-TW", "da", "nl", "en", "fr", "de", "it", "ja", "ko", "no", "pl", "pt", "pt-BR", "tr", "ru", "es", "sv"];
+  var C = {"token":"test_90d2ef91dcdf8352c2f08446c47","appUrl":"https://claude.ai/artifact/SDr6rYmGxJVRmnvZVfQ3Ge","locales":["ar","zh-Hans","zh-TW","da","nl","en","fr","de","it","ja","ko","no","pl","pt","pt-BR","tr","ru","es","sv"]};
+  var T = {"es":{"title":"Pago seguro con Paddle","lead":"Paddle cobra, procesa y transfiere tu pago. Es nuestro agente de pagos seguro y vendedor oficial (Merchant of Record).","data":"Tus datos de pago se quedan en Paddle, cifrados. Beer Radar nunca ve tu tarjeta.","opening":"Abriendo el pago seguro","back":"Volviendo a Beer Radar","link":"Volver a Beer Radar","noTxn":"Abre el pago desde Beer Radar."},"ca":{"title":"Pagament segur amb Paddle","lead":"Paddle cobra, processa i transfereix el teu pagament. És el nostre agent de pagaments segur i venedor oficial (Merchant of Record).","data":"Les teves dades de pagament es queden a Paddle, xifrades. Beer Radar mai no veu la teva targeta.","opening":"Obrint el pagament segur","back":"Tornant a Beer Radar","link":"Tornar a Beer Radar","noTxn":"Obre el pagament des de Beer Radar."},"en":{"title":"Secure payment with Paddle","lead":"Paddle charges, processes and transfers your payment. It is our secure payment agent and official seller (Merchant of Record).","data":"Your payment details stay with Paddle, encrypted. Beer Radar never sees your card.","opening":"Opening the secure payment","back":"Going back to Beer Radar","link":"Back to Beer Radar","noTxn":"Open the payment from Beer Radar."},"pt":{"title":"Pagamento seguro com a Paddle","lead":"A Paddle cobra, processa e transfere o seu pagamento. Ela é nosso agente de pagamentos seguro e vendedor oficial (Merchant of Record).","data":"Seus dados de pagamento ficam com a Paddle, criptografados. O Beer Radar nunca vê seu cartão.","opening":"Abrindo o pagamento seguro","back":"Voltando ao Beer Radar","link":"Voltar ao Beer Radar","noTxn":"Abra o pagamento pelo Beer Radar."},"nl":{"title":"Veilig betalen met Paddle","lead":"Paddle int, verwerkt en maakt je betaling over. Paddle is onze veilige betaalagent en officiële verkoper (Merchant of Record).","data":"Je betaalgegevens blijven bij Paddle, versleuteld. Beer Radar ziet je kaart nooit.","opening":"Veilige betaling openen","back":"Terug naar Beer Radar","link":"Terug naar Beer Radar","noTxn":"Open de betaling vanuit Beer Radar."}};
   var q = new URLSearchParams(location.search);
-  var lang = q.get("lang"), locale = LOCALES.indexOf(lang) >= 0 ? lang : "es";
-  if (!q.get("_ptxn")) { document.getElementById("msg").textContent = "Abre el pago desde Beer Radar (botón «Quiero Premium»)."; return; }
-  if (CONFIG.env === "sandbox") Paddle.Environment.set("sandbox");
+  var lang = q.get("lang"), locale = C.locales.indexOf(lang) >= 0 ? lang : "es";
+  var ui = q.get("ui"); ui = T.hasOwnProperty(ui) ? ui : /^pt/.test(locale) ? "pt" : T.hasOwnProperty(locale) ? locale : "es";
+  var t = T[ui], $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = ui;
+  $("title").textContent = t.title; $("lead").textContent = t.lead; $("data").textContent = t.data;
+  $("statusText").textContent = t.opening; $("back").textContent = t.link;
+  function stop(msg) { $("statusText").textContent = msg; $("dots").hidden = true; $("back").hidden = false; }
+  var paid = false, leaving = false;
+  // X on Paddle's checkout: back to the app (owner 2026-12-03), never stuck on this page.
+  function backToApp() {
+    if (leaving) return; leaving = true;
+    $("statusText").textContent = t.back; $("back").hidden = false;
+    try { window.close(); } catch (e) {}
+    setTimeout(function () { if (C.appUrl) location.replace(C.appUrl); }, 300);
+  }
+  if (!q.get("_ptxn")) return stop(t.noTxn);
+  if (typeof Paddle === "undefined") return stop(t.link);
+  Paddle.Environment.set("sandbox");
   // Paddle.js reads _ptxn from the URL and opens the checkout for that transaction.
-  Paddle.Initialize({ token: CONFIG.token, checkout: { settings: { locale: locale, displayMode: "overlay", theme: "light", successUrl: CONFIG.thanksUrl } } });
+  Paddle.Initialize({
+    token: C.token,
+    eventCallback: function (e) {
+      var n = e && e.name;
+      if (n === "checkout.completed") paid = true;
+      else if (n === "checkout.closed" && !paid) backToApp();
+    },
+    checkout: { settings: { locale: locale, displayMode: "overlay", theme: "light", successUrl: C.appUrl || undefined } }
+  });
 })();
 </script>
 </body></html>
